@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="true">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Achats">
+    <meta name="theme-color" content="#1a1a1a">
+    <meta name="description" content="Liste d'achats simple et efficace pour iOS">
+    <title>Achats</title>
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Ma%20Liste%20d%27Achats%22,%22short_name%22:%22Achats%22,%22start_url%22:%22/%22,%22display%22:%22standalone%22,%22background_color%22:%22%231a1a1a%22,%22theme_color%22:%22%231a1a1a%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27><rect fill=%27%2307c%27 width=%27192%27 height=%27192%27/><path fill=%27white%27 d=%27M48 96l16 16 64-64%27 stroke=%27white%27 stroke-width=%278%27 fill=%27none%27/></svg>%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%22}]}">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%231a1a1a' width='180' height='180'/><circle cx='90' cy='90' r='50' fill='%230077cc'/><path fill='white' d='M75 90l10 10 30-30' stroke='white' stroke-width='5' fill='none'/></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            padding-top: max(12px, env(safe-area-inset-top));
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+            padding-left: max(12px, env(safe-area-inset-left));
+            padding-right: max(12px, env(safe-area-inset-right));
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #0077cc;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 150ms ease, transform 100ms ease;
+            -webkit-tap-highlight-color: transparent;
+            font-weight: 600;
+        }
+
+        .btn-icon:active {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(0.95);
+        }
+
+        .input-section {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .input-section input {
+            flex: 1;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 16px;
+            transition: background 150ms ease, border 150ms ease;
+        }
+
+        .input-section input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .input-section input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: #0077cc;
+        }
+
+        .input-section input[type="number"] {
+            width: 70px;
+        }
+
+        .input-section input[type="date"] {
+            flex: 1;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab {
+            padding: 10px 12px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 150ms ease;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tab.active {
+            color: #0077cc;
+            border-bottom-color: #0077cc;
+        }
+
+        .tab:active {
+            opacity: 0.8;
+        }
+
+        .btn-add {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            background: #0077cc;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 22px;
+            cursor: pointer;
+            transition: background 150ms ease, transform 100ms ease;
+            -webkit-tap-highlight-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .btn-add:active {
+            background: #0063a8;
+            transform: scale(0.95);
+        }
+
+        .btn-add:disabled {
+            background: rgba(0, 119, 204, 0.5);
+            opacity: 0.5;
+        }
+
+        .list-section {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 15px;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: background 150ms ease;
+            min-height: 56px;
+        }
+
+        .list-item.completed {
+            opacity: 0.6;
+        }
+
+        .list-item.completed .item-name {
+            text-decoration: line-through;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            border: 2px solid #0077cc;
+            border-radius: 6px;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 150ms ease, border 150ms ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .checkbox:active {
+            transform: scale(0.9);
+        }
+
+        .list-item.completed .checkbox {
+            background: #0077cc;
+            border-color: #0077cc;
+        }
+
+        .list-item.completed .checkbox::after {
+            content: "✓";
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .item-content {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .item-name {
+            font-size: 16px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-meta {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .item-price {
+            background: rgba(0, 119, 204, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #0077cc;
+            font-weight: 500;
+        }
+
+        .item-category {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .item-date {
+            background: rgba(255, 193, 7, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #ffc107;
+            font-weight: 500;
+        }
+
+        .btn-delete {
+            width: 44px;
+            height: 44px;
+            border: none;
+            background: rgba(255, 59, 48, 0.2);
+            color: #ff3b30;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: background 150ms ease, transform 100ms ease;
+            -webkit-tap-highlight-color: transparent;
+            flex-shrink: 0;
+            font-weight: 600;
+        }
+
+        .btn-delete:active {
+            background: rgba(255, 59, 48, 0.3);
+            transform: scale(0.95);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 18px;
+            font-weight: 700;
+            color: #0077cc;
+            margin-bottom: 2px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #2a2a2a;
+            border-radius: 12px 12px 0 0;
+            padding: 20px;
+            width: 100%;
+            max-width: 100%;
+            margin-bottom: max(0px, env(safe-area-inset-bottom));
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-modal {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 150ms ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-modal.primary {
+            background: #0077cc;
+            color: white;
+        }
+
+        .btn-modal.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .btn-modal:active {
+            opacity: 0.8;
+        }
+
+        /* Scrollbar styling */
+        .list-section::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .list-section::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .list-section::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+
+        .list-section::-webkit-scrollbar-thumb:active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        @supports (padding: max(0px)) {
+            body {
+                padding-top: max(12px, env(safe-area-inset-top));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Achats</h1>
+        <div class="header-actions">
+            <button class="btn-icon" id="btnMenu" title="Menu">⋮</button>
+        </div>
+    </div>
+
+    <div class="input-section">
+        <input type="text" id="itemName" placeholder="Article..." maxlength="50">
+        <input type="date" id="itemDate">
+        <button class="btn-add" id="btnAdd" title="Ajouter">+</button>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" data-filter="all">Tous</button>
+        <button class="tab" data-filter="pending">À faire</button>
+        <button class="tab" data-filter="done">Fait</button>
+    </div>
+
+    <div class="list-section" id="listContainer">
+        <div class="empty-state">Aucun article</div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <span class="stat-value" id="statTotal">0</span>
+            <span>Articles</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" id="statCompleted">0</span>
+            <span>Achetés</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" id="statTotalPrice">0,00</span>
+            <span>Total</span>
+        </div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-title">Supprimer cette liste ?</div>
+            <div class="modal-actions">
+                <button class="btn-modal secondary" id="btnCancel">Annuler</button>
+                <button class="btn-modal primary" id="btnConfirmDelete">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="priceModal">
+        <div class="modal-content">
+            <div class="modal-title" id="priceModalTitle">Ajouter un prix</div>
+            <input type="number" id="priceInput" placeholder="0.00" step="0.01" min="0" style="width: 100%; padding: 12px 14px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px; color: #ffffff; font-size: 16px; margin-bottom: 16px;">
+            <div class="modal-actions">
+                <button class="btn-modal secondary" id="btnCancelPrice">Annuler</button>
+                <button class="btn-modal primary" id="btnSavePrice">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            items: [],
+            filter: 'all',
+        };
+
+        const selectors = {
+            itemName: document.getElementById('itemName'),
+            itemDate: document.getElementById('itemDate'),
+            btnAdd: document.getElementById('btnAdd'),
+            btnMenu: document.getElementById('btnMenu'),
+            listContainer: document.getElementById('listContainer'),
+            modal: document.getElementById('modal'),
+            btnCancel: document.getElementById('btnCancel'),
+            btnConfirmDelete: document.getElementById('btnConfirmDelete'),
+            priceModal: document.getElementById('priceModal'),
+            priceInput: document.getElementById('priceInput'),
+            priceModalTitle: document.getElementById('priceModalTitle'),
+            btnCancelPrice: document.getElementById('btnCancelPrice'),
+            btnSavePrice: document.getElementById('btnSavePrice'),
+            statTotal: document.getElementById('statTotal'),
+            statCompleted: document.getElementById('statCompleted'),
+            statTotalPrice: document.getElementById('statTotalPrice'),
+            tabs: document.querySelectorAll('.tab'),
+        };
+
+        let editingItemId = null;
+
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        selectors.itemDate.value = today;
+        selectors.itemDate.min = today;
+
+        // Load from localStorage
+        function loadItems() {
+            const stored = localStorage.getItem('shopping-items');
+            state.items = stored ? JSON.parse(stored) : [];
+            render();
+        }
+
+        // Save to localStorage
+        function saveItems() {
+            localStorage.setItem('shopping-items', JSON.stringify(state.items));
+            updateStats();
+        }
+
+        // Add item
+        function addItem() {
+            const name = selectors.itemName.value.trim();
+            const date = selectors.itemDate.value || today;
+
+            if (!name) return;
+
+            state.items.push({
+                id: Date.now(),
+                name,
+                price: 0,
+                date,
+                completed: false,
+            });
+
+            selectors.itemName.value = '';
+            selectors.itemDate.value = today;
+            selectors.itemName.focus();
+
+            saveItems();
+            render();
+        }
+
+        // Toggle item completion
+        function toggleItem(id) {
+            const item = state.items.find(i => i.id === id);
+            if (item) {
+                item.completed = !item.completed;
+                saveItems();
+                render();
+            }
+        }
+
+        // Delete item
+        function deleteItem(id) {
+            state.items = state.items.filter(i => i.id !== id);
+            saveItems();
+            render();
+        }
+
+        // Clear all
+        function clearAll() {
+            state.items = [];
+            saveItems();
+            render();
+            selectors.modal.classList.remove('active');
+        }
+
+        // Open price modal
+        function editPrice(id) {
+            const item = state.items.find(i => i.id === id);
+            if (item) {
+                editingItemId = id;
+                selectors.priceInput.value = item.price || '';
+                selectors.priceModalTitle.textContent = `Prix pour "${item.name}"`;
+                selectors.priceModal.classList.add('active');
+                selectors.priceInput.focus();
+            }
+        }
+
+        // Save price
+        function savePrice() {
+            if (editingItemId === null) return;
+
+            const item = state.items.find(i => i.id === editingItemId);
+            if (item) {
+                item.price = parseFloat(selectors.priceInput.value) || 0;
+                saveItems();
+                render();
+                closePrice();
+            }
+        }
+
+        // Close price modal
+        function closePrice() {
+            selectors.priceModal.classList.remove('active');
+            editingItemId = null;
+            selectors.priceInput.value = '';
+        }
+
+        // Update statistics
+        function updateStats() {
+            const total = state.items.length;
+            const completed = state.items.filter(i => i.completed).length;
+            const priceTotal = state.items.reduce((sum, i) => sum + i.price, 0);
+
+            selectors.statTotal.textContent = total;
+            selectors.statCompleted.textContent = completed;
+            selectors.statTotalPrice.textContent = priceTotal.toFixed(2);
+        }
+
+        // Render list
+        function render() {
+            let itemsToShow = state.items;
+
+            // Apply filter
+            if (state.filter === 'pending') {
+                itemsToShow = state.items.filter(i => !i.completed);
+            } else if (state.filter === 'done') {
+                itemsToShow = state.items.filter(i => i.completed);
+            }
+
+            // Sort by date
+            itemsToShow.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            if (itemsToShow.length === 0) {
+                selectors.listContainer.innerHTML = '<div class="empty-state">Aucun article</div>';
+                updateStats();
+                return;
+            }
+
+            selectors.listContainer.innerHTML = itemsToShow.map(item => {
+                const dateObj = new Date(item.date + 'T00:00:00');
+                const dateStr = dateObj.toLocaleDateString('fr-FR', { weekday: 'short', month: 'short', day: 'numeric' });
+                
+                return `
+                    <div class="list-item ${item.completed ? 'completed' : ''}">
+                        <button class="checkbox" onclick="toggleItem(${item.id})" aria-label="Marquer comme ${item.completed ? 'non acheté' : 'acheté'}"></button>
+                        <div class="item-content">
+                            <div class="item-name">${escapeHtml(item.name)}</div>
+                            <div class="item-meta">
+                                <span class="item-date">📅 ${dateStr}</span>
+                                <button class="item-price-btn" onclick="editPrice(${item.id})" style="background: none; border: none; padding: 0; cursor: pointer; color: #0077cc; font-weight: 500;">
+                                    ${item.price > 0 ? `${item.price.toFixed(2)} DZD` : '+ Prix'}
+                                </button>
+                            </div>
+                        </div>
+                        <button class="btn-delete" onclick="deleteItem(${item.id})" aria-label="Supprimer">✕</button>
+                    </div>
+                `;
+            }).join('');
+
+            updateStats();
+        }
+
+        // Set filter
+        function setFilter(filter) {
+            state.filter = filter;
+            selectors.tabs.forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.filter === filter) {
+                    tab.classList.add('active');
+                }
+            });
+            render();
+        }
+
+        // Utility
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Event listeners
+        selectors.btnAdd.addEventListener('click', addItem);
+        selectors.itemName.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addItem();
+        });
+
+        selectors.btnMenu.addEventListener('click', () => {
+            selectors.modal.classList.add('active');
+        });
+
+        selectors.btnCancel.addEventListener('click', () => {
+            selectors.modal.classList.remove('active');
+        });
+
+        selectors.btnConfirmDelete.addEventListener('click', clearAll);
+
+        selectors.btnCancelPrice.addEventListener('click', closePrice);
+        selectors.btnSavePrice.addEventListener('click', savePrice);
+        selectors.priceInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') savePrice();
+        });
+
+        // Tab listeners
+        selectors.tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                setFilter(tab.dataset.filter);
+            });
+        });
+
+        // Initialize
+        loadItems();
+
+        // Service Worker registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:application/javascript,' + encodeURIComponent(`
+                self.addEventListener('install', e => {
+                    e.waitUntil(caches.open('v1').then(cache => {
+                        return cache.addAll(['/']);
+                    }).catch(() => {
+                        // Offline-only mode
+                    }));
+                });
+                self.addEventListener('fetch', e => {
+                    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+                });
+            `)).catch(() => {});
+        }
+    </script>
+</body>
+</html>
